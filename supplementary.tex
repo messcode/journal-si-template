@@ -1,0 +1,435 @@
+% !TeX program = xelatex
+% ======================================================================
+%  Journal Supplementary Information Template (Nature-portfolio style)
+%  Build with XeLaTeX: `latexmk` (or Overleaf with compiler = XeLaTeX).
+%
+%  Structure:
+%    1. Title page (manuscript title, authors, affiliations, correspondence)
+%    2. Unified Table of Contents with three sub-lists:
+%         - Supplementary Notes
+%         - Supplementary Figures (or Figures)
+%         - Supplementary Tables  (or Tables)
+%    3. Numbered Supplementary Notes (with Proposition / Lemma / Proof)
+%    4. Single-page Supplementary Figures (artwork + legend on one page)
+%    5. Multi-page Supplementary Tables (booktabs + longtable)
+%    6. Supplementary References (BibTeX with naturemag style)
+% ======================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ----------------------------------------------------------------------
+% Page geometry and fonts (XeLaTeX)
+% ----------------------------------------------------------------------
+\usepackage[a4paper,margin=25.4mm]{geometry}
+\usepackage{fontspec}
+% TeX Gyre Heros is an open-source Helvetica metric clone matching
+% Nature-portfolio sans-serif typography. Loading by .otf filename via
+% kpathsea works out-of-the-box on macOS MacTeX, Linux/Windows TeX Live,
+% and Overleaf without installing fonts into the OS font manager.
+\setmainfont{texgyreheros-regular.otf}[
+  Ligatures      = TeX,
+  Scale          = 0.95,
+  BoldFont       = texgyreheros-bold.otf,
+  ItalicFont     = texgyreheros-italic.otf,
+  BoldItalicFont = texgyreheros-bolditalic.otf
+]
+\usepackage{unicode-math}
+\setmathfont{texgyretermes-math.otf}
+
+% ----------------------------------------------------------------------
+% Packages
+% ----------------------------------------------------------------------
+\usepackage{booktabs,longtable,graphicx,array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{tocloft}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Supplementary Information},
+  pdfauthor={},
+  pdfsubject={Supplementary Information}
+}
+
+% ----------------------------------------------------------------------
+% Colours (deep maroon accent for headings and TOC sub-headers)
+% ----------------------------------------------------------------------
+\definecolor{sinavymaroon}{RGB}{136,31,52}
+\definecolor{sigrey}{RGB}{88,88,88}
+
+% ----------------------------------------------------------------------
+% Typography
+% ----------------------------------------------------------------------
+\setstretch{1.08}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4\baselineskip}
+\setlength{\emergencystretch}{2em}
+
+% Section headings: compact, bold, accent-coloured
+\titleformat{\section}
+  {\bfseries\large\color{sinavymaroon}}{\thesection}{0.5em}{}
+\titleformat{\subsection}
+  {\bfseries\normalsize\color{sinavymaroon}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.5em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.4em}
+
+% Captions: small text, bold label, period separator
+\captionsetup{
+  font={small},
+  labelfont={bf},
+  labelsep=period,
+  skip=6pt
+}
+
+% Table column helper for ragged-right fixed-width columns
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% ----------------------------------------------------------------------
+% Unified Table of Contents setup (three sub-lists under one heading)
+% ----------------------------------------------------------------------
+\renewcommand{\contentsname}{Table of Contents}
+\newlistof{suppnote}{lon}{Supplementary Notes}
+
+\makeatletter
+\newcommand{\printtocfile}[1]{\@starttoc{#1}}
+\makeatother
+
+\newcommand{\tocsubhead}[1]{%
+  \par\bigskip
+  {\normalsize\bfseries\color{sinavymaroon}#1\par}%
+  \vspace{2pt}
+}
+
+\setlength{\cftbeforesecskip}{3pt}
+\setlength{\cftbeforesubsecskip}{1pt}
+\setlength{\cftfigindent}{0pt}
+\setlength{\cfttabindent}{0pt}
+\setlength{\cftsuppnoteindent}{0pt}
+\renewcommand{\cftdotsep}{1.5}
+\renewcommand{\cftfigfont}{\normalfont}
+\renewcommand{\cftfigpagefont}{\normalfont}
+\renewcommand{\cfttabfont}{\normalfont}
+\renewcommand{\cfttabpagefont}{\normalfont}
+\renewcommand{\cftsuppnotefont}{\normalfont}
+\renewcommand{\cftsuppnotepagefont}{\normalfont}
+\renewcommand{\cftsuppnotepresnum}{\bfseries Supplementary Note~}
+\renewcommand{\cftsuppnoteaftersnum}{:\normalfont\space}
+\setlength{\cftsuppnotenumwidth}{11.8em}
+
+% ----------------------------------------------------------------------
+% Cross-reference macros & One-line Figure/Table Prefix Style Toggle
+% ----------------------------------------------------------------------
+\newcommand{\mainfig}[1]{\textbf{main text Fig.~#1}}
+\newcommand{\maintab}[1]{\textbf{main text Table~#1}}
+\newcommand{\suppnoteref}[1]{\textbf{Supplementary Note~\ref{#1}}}
+\newcommand{\suppfigref}[1]{}
+\newcommand{\suppfigsref}[2]{}
+\newcommand{\supptabref}[1]{}
+\newcommand{\tabref}[1]{}
+\newcommand{\figref}[1]{\suppfigref{#1}}
+\newcommand{\figsref}[2]{\suppfigsref{#1}{#2}}
+
+\makeatletter
+% Option 1 (Default): "Supplementary Figure 1" / "Supplementary Table 1"
+\newcommand{\si@style@supplementary}{%
+  \renewcommand{\figurename}{Supplementary Figure}%
+  \renewcommand{\tablename}{Supplementary Table}%
+  \renewcommand{\listfigurename}{Supplementary Figures}%
+  \renewcommand{\listtablename}{Supplementary Tables}%
+  \renewcommand{\thefigure}{\arabic{figure}}%
+  \renewcommand{\thetable}{\arabic{table}}%
+  \renewcommand{\cftfigpresnum}{\bfseries Supplementary Figure~}%
+  \renewcommand{\cftfigaftersnum}{.\normalfont}%
+  \setlength{\cftfignumwidth}{12.4em}%
+  \renewcommand{\cfttabpresnum}{\bfseries Supplementary Table~}%
+  \renewcommand{\cfttabaftersnum}{.\normalfont}%
+  \setlength{\cfttabnumwidth}{11.8em}%
+  \renewcommand{\suppfigref}[1]{\textbf{Supplementary Fig.~\ref{##1}}}%
+  \renewcommand{\suppfigsref}[2]{\textbf{Supplementary Figs.~\ref{##1} and~\ref{##2}}}%
+  \renewcommand{\supptabref}[1]{\textbf{Supplementary Table~\ref{##1}}}%
+  \renewcommand{\tabref}[1]{\textbf{Supplementary Table~\ref{##1}}}%
+}
+
+% Option 2: "Figure 1" / "Table 1" (classic standalone SI numbering)
+\newcommand{\si@style@plain}{%
+  \renewcommand{\figurename}{Figure}%
+  \renewcommand{\tablename}{Table}%
+  \renewcommand{\listfigurename}{Figures}%
+  \renewcommand{\listtablename}{Tables}%
+  \renewcommand{\thefigure}{\arabic{figure}}%
+  \renewcommand{\thetable}{\arabic{table}}%
+  \renewcommand{\cftfigpresnum}{\bfseries Figure~}%
+  \renewcommand{\cftfigaftersnum}{.\normalfont}%
+  \setlength{\cftfignumwidth}{6.3em}%
+  \renewcommand{\cfttabpresnum}{\bfseries Table~}%
+  \renewcommand{\cfttabaftersnum}{.\normalfont}%
+  \setlength{\cfttabnumwidth}{5.5em}%
+  \renewcommand{\suppfigref}[1]{\textbf{Fig.~\ref{##1}}}%
+  \renewcommand{\suppfigsref}[2]{\textbf{Figs.~\ref{##1} and~\ref{##2}}}%
+  \renewcommand{\supptabref}[1]{\textbf{Table~\ref{##1}}}%
+  \renewcommand{\tabref}[1]{\textbf{Table~\ref{##1}}}%
+}
+
+% Option 3: "Figure S1" / "Table S1" (compact S-prefix numbering)
+\newcommand{\si@style@short}{%
+  \renewcommand{\figurename}{Figure}%
+  \renewcommand{\tablename}{Table}%
+  \renewcommand{\listfigurename}{Supplementary Figures}%
+  \renewcommand{\listtablename}{Supplementary Tables}%
+  \renewcommand{\thefigure}{S\arabic{figure}}%
+  \renewcommand{\thetable}{S\arabic{table}}%
+  \renewcommand{\cftfigpresnum}{\bfseries Figure~}%
+  \renewcommand{\cftfigaftersnum}{.\normalfont}%
+  \setlength{\cftfignumwidth}{7.0em}%
+  \renewcommand{\cfttabpresnum}{\bfseries Table~}%
+  \renewcommand{\cfttabaftersnum}{.\normalfont}%
+  \setlength{\cfttabnumwidth}{6.2em}%
+  \renewcommand{\suppfigref}[1]{\textbf{Fig.~\ref{##1}}}%
+  \renewcommand{\suppfigsref}[2]{\textbf{Figs.~\ref{##1} and~\ref{##2}}}%
+  \renewcommand{\supptabref}[1]{\textbf{Table~\ref{##1}}}%
+  \renewcommand{\tabref}[1]{\textbf{Table~\ref{##1}}}%
+}
+
+\newcommand{\siprefixstyle}[1]{%
+  \@ifundefined{si@style@#1}{%
+    \PackageError{supplementary}{Unknown siprefixstyle '#1'}{%
+      Available options: supplementary, plain, short.}%
+  }{\csname si@style@#1\endcsname}%
+}
+\makeatother
+
+% >>> SELECT NUMBERING PREFIX STYLE HERE: {supplementary} | {plain} | {short}
+\siprefixstyle{supplementary}
+
+% ----------------------------------------------------------------------
+% Mathematical notation helpers & theorem environments
+% ----------------------------------------------------------------------
+% Under unicode-math, \symbfit and \symbf pull bold-italic and bold-upright
+% glyphs directly from TeX Gyre Termes Math (supporting both Latin and Greek
+% symbols cleanly without missing-glyph warnings).
+\newcommand{\vect}[1]{\symbfit{#1}}
+\newcommand{\matr}[1]{\symbf{#1}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+% ----------------------------------------------------------------------
+% Supplementary Note macro
+%   \suppnote{Note Title}{Body text (may start with \label{note:...})}
+% ----------------------------------------------------------------------
+\newcounter{suppnotenumber}
+\newcommand{\suppnote}[2]{%
+  \par
+  \phantomsection
+  \refstepcounter{suppnotenumber}%
+  \section*{Supplementary Note \thesuppnotenumber: #1}%
+  \addcontentsline{lon}{suppnote}{\protect\numberline{\thesuppnotenumber}#1}%
+  #2%
+}
+
+% ======================================================================
+\begin{document}
+
+% ----------------------------------------------------------------------
+% Title page
+% ----------------------------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+\vspace*{18mm}
+{\normalsize\bfseries SUPPLEMENTARY INFORMATION\par}
+\vspace{4mm}
+{\color{sinavymaroon}\rule{0.35\textwidth}{0.8pt}\par}
+\vspace{14mm}
+{\Large\bfseries
+\begin{minipage}{0.84\textwidth}
+\centering
+Concise and informative manuscript title describing the main scientific finding
+\end{minipage}\par}
+\vspace{14mm}
+{\normalsize First Author\textsuperscript{1,2}, Second Author\textsuperscript{1} and Corresponding Author\textsuperscript{1,2,*}\par}
+\vspace{3mm}
+{\small\textsuperscript{1}Department of Example Sciences, Sample Institute, City 00000, Country;\par
+\textsuperscript{2}Center for Quantitative Research, Example University, City 00000, Country.\par
+\textsuperscript{*}To whom correspondence should be addressed. Corresponding Author; Email: \texttt{corresponding.author@example.org}.\par}
+\end{center}
+\end{titlepage}
+
+% ----------------------------------------------------------------------
+% Unified Table of Contents
+% ----------------------------------------------------------------------
+\setcounter{page}{2}
+\clearpage
+\phantomsection
+{\Large\bfseries\color{sinavymaroon}\contentsname\par}
+\bigskip
+
+\tocsubhead{Supplementary Notes}
+\printtocfile{lon}
+
+\tocsubhead{\listfigurename}
+\printtocfile{lof}
+
+\tocsubhead{\listtablename}
+\printtocfile{lot}
+
+% ----------------------------------------------------------------------
+% Supplementary Notes
+% ----------------------------------------------------------------------
+\clearpage
+\section*{Supplementary Notes}
+
+\suppnote{Analytical threshold of the Complexity-Penalized Estimator}{%
+\label{note:penalized-estimator}
+Consider a family of candidate models $\mathcal{M} = \{M_1, \dots, M_m\}$ evaluated on $n$ observations with empirical goodness-of-fit functional $Q(M)$ and effective model dimension $d(M) \in \mathbb{N}$ \cite{shannon1948mathematical,tibshirani1996regression}. We define the complexity-penalized objective as
+\begin{equation}
+  J_{\lambda}(M) = Q(M) - \lambda\, d(M),
+  \label{eq:penalized-objective}
+\end{equation}
+where $\lambda > 0$ controls the trade-off between predictive fidelity and structural parsimony (compare \mainfig{1b}).
+
+\begin{proposition}[Pairwise selection threshold]
+\label{prop:selection-threshold}
+Let $M_{\mathrm{c}}$ and $M_{\mathrm{f}}$ denote two candidate models satisfying $d(M_{\mathrm{f}}) > d(M_{\mathrm{c}})$. Under the objective in Eq.~\eqref{eq:penalized-objective}, the higher-dimensional model $M_{\mathrm{f}}$ is strictly preferred over $M_{\mathrm{c}}$ if and only if
+\begin{equation}
+  \frac{Q(M_{\mathrm{f}}) - Q(M_{\mathrm{c}})}{d(M_{\mathrm{f}}) - d(M_{\mathrm{c}})} > \lambda.
+  \label{eq:marginal-gain}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By definition, $J_{\lambda}(M_{\mathrm{f}}) > J_{\lambda}(M_{\mathrm{c}})$ holds when
+\[
+  Q(M_{\mathrm{f}}) - \lambda\, d(M_{\mathrm{f}}) > Q(M_{\mathrm{c}}) - \lambda\, d(M_{\mathrm{c}}).
+\]
+Rearranging terms yields $Q(M_{\mathrm{f}}) - Q(M_{\mathrm{c}}) > \lambda\,\{d(M_{\mathrm{f}}) - d(M_{\mathrm{c}})\}$. Dividing both sides by $d(M_{\mathrm{f}}) - d(M_{\mathrm{c}}) > 0$ gives Eq.~\eqref{eq:marginal-gain}.
+\end{proof}
+
+\begin{lemma}[First-order perturbation bound]
+\label{lem:perturbation}
+Let $\matr{\Sigma} \in \mathbb{R}^{p \times p}$ be a symmetric positive-definite covariance matrix and let $\vect{w} \in \mathbb{R}^{p}$ satisfy $\|\vect{w}\|_2 = 1$. For any symmetric perturbation $\matr{\Delta}$ with spectral norm $\|\matr{\Delta}\|_{\mathrm{op}} \le \varepsilon$,
+\begin{equation}
+  \bigl|\vect{w}^{\top}(\matr{\Sigma} + \matr{\Delta})\vect{w} - \vect{w}^{\top}\matr{\Sigma}\vect{w}\bigr| \le \varepsilon.
+  \label{eq:perturbation-bound}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By the Cauchy--Schwarz inequality and the definition of the operator norm, $|\vect{w}^{\top}\matr{\Delta}\vect{w}| \le \|\vect{w}\|_2 \|\matr{\Delta}\vect{w}\|_2 \le \|\matr{\Delta}\|_{\mathrm{op}}\|\vect{w}\|_2^{2} \le \varepsilon$.
+\end{proof}
+
+Empirical finite-sample scaling curves confirming Proposition~\ref{prop:selection-threshold} and Lemma~\ref{lem:perturbation} across synthetic benchmarks are reported in \suppfigref{fig:supp-scaling} and summarized in \tabref{tab:benchmarks}.
+}
+
+\suppnote{Sensitivity Analysis and Multiple-Testing Protocol}{%
+\label{note:sensitivity-protocol}
+To verify that the primary conclusions in \mainfig{2} do not depend on specific hyperparameter choices, we repeated the evaluation across a grid of regularization weights $\lambda \in [10^{-3}, 10^{-1}]$ and sample sizes $n \in \{250, 500, 1{,}000, 2{,}000\}$ following the derivation in \suppnoteref{note:penalized-estimator}. Across all settings, false discovery rates were controlled using the Benjamini--Hochberg step-up procedure \cite{benjamini1995controlling}.
+
+\begin{remark}
+When evaluating nested model hierarchies, provide a concise short title in the optional bracket argument \texttt{\textbackslash caption[Short TOC title]\{...\}} of every figure and table so the Table of Contents remains single-line and readable while full statistical details stay in the main caption body (see \suppfigsref{fig:supp-scaling}{fig:supp-ablation} and \tabref{tab:hyperparameters}).
+\end{remark}
+}
+
+% ----------------------------------------------------------------------
+% Supplementary Figures (one figure + editable legend per page)
+% ----------------------------------------------------------------------
+\clearpage
+\section*{\listfigurename}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{suppfigures/supp_fig1_scaling.png}
+  \caption[Finite-sample scaling and threshold transition across noise regimes]{\textbf{Finite-sample scaling and threshold transition across noise regimes.}
+  \textbf{a,} Mean estimation error as a function of sample size $n$ across three signal-to-noise regimes ($\sigma \in \{0.1, 0.25, 0.5\}$). Solid lines denote the mean across $n_{\mathrm{rep}} = 20$ independent Monte Carlo replicates, and shaded bands indicate $\pm 1$ standard error of the mean (s.e.m.).
+  \textbf{b,} Empirical objective difference $J_{\lambda}(M_{\mathrm{f}}) - J_{\lambda}(M_{\mathrm{c}})$ across penalty values $\lambda$. The vertical dashed line marks the analytical transition threshold $\lambda^{*}$ predicted by Proposition~\ref{prop:selection-threshold}.}
+  \label{fig:supp-scaling}
+\end{figure}
+\clearpage
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{suppfigures/supp_fig2_ablation.png}
+  \caption[Hyperparameter sensitivity and ablation audit across benchmark suites]{\textbf{Hyperparameter sensitivity and ablation audit across benchmark suites.}
+  \textbf{a,} Out-of-sample concordance across four ablation variants evaluated on $n = 1{,}000$ held-out observations per benchmark. Points show individual random seeds ($n_{\mathrm{seed}} = 10$); horizontal bars denote medians and boxes span the interquartile range.
+  \textbf{b,} Pairwise stability matrix across regularization settings $\lambda \in \{0.005, 0.01, 0.02, 0.05, 0.10\}$. Cell values report mean rank correlation across replicates.}
+  \label{fig:supp-ablation}
+\end{figure}
+
+% ----------------------------------------------------------------------
+% Supplementary Tables
+% ----------------------------------------------------------------------
+\clearpage
+\section*{\listtablename}
+
+{\footnotesize
+\sloppy
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+
+\begin{longtable}{@{}L{0.17\textwidth}L{0.17\textwidth}L{0.20\textwidth}L{0.26\textwidth}L{0.12\textwidth}@{}}
+\caption[Summary of benchmark datasets and evaluation splits]{\textbf{Summary of benchmark datasets and evaluation splits.}
+Overview of synthetic and benchmark cohorts, observation counts, feature dimensionality, evaluation protocol and primary methodological references used in the supplementary analyses.}
+\label{tab:benchmarks}\\
+\toprule
+Dataset ID & Modality & Sample size ($n$) & Evaluation protocol & Reference \\
+\midrule
+\endfirsthead
+\toprule
+Dataset ID & Modality & Sample size ($n$) & Evaluation protocol & Reference \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Benchmark-A & Synthetic Gaussian & $n = 2{,}000$; $p = 64$ & 5-fold stratified CV & \cite{shannon1948mathematical} \\
+Benchmark-B & Sparse linear & $n = 5{,}000$; $p = 256$ & 80:20 held-out split & \cite{tibshirani1996regression} \\
+Benchmark-C & Hierarchical mixture & $n = 10{,}000$; $p = 128$ & Permutation null ($9{,}999$ draws) & \cite{benjamini1995controlling} \\
+\end{longtable}
+
+\vspace{1.5em}
+
+\begin{longtable}{@{}L{0.23\textwidth}L{0.16\textwidth}L{0.20\textwidth}L{0.35\textwidth}@{}}
+\caption[Hyperparameter grid and default configuration]{\textbf{Hyperparameter grid and default configuration.}
+Summary of tunable parameters, default values used in main-text experiments, sensitivity sweep ranges evaluated in \suppfigref{fig:supp-ablation} and selection rules.}
+\label{tab:hyperparameters}\\
+\toprule
+Parameter & Default value & Sensitivity range & Role / selection criterion \\
+\midrule
+\endfirsthead
+\toprule
+Parameter & Default value & Sensitivity range & Role / selection criterion \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{Continued on next page}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Penalty weight $\lambda$ & $0.02$ & $[0.001, 0.10]$ & Complexity penalty per effective parameter \\
+Cross-validation folds $K$ & $5$ & $\{3, 5, 10\}$ & Out-of-fold predictive estimation \\
+FDR threshold $q$ & $0.05$ & $\{0.01, 0.05, 0.10\}$ & Benjamini--Hochberg multiple-testing cutoff \\
+Random seeds $n_{\mathrm{seed}}$ & $10$ & $\{5, 10, 20\}$ & Independent initialization replicates \\
+\end{longtable}
+}
+
+% ----------------------------------------------------------------------
+% Supplementary References
+% ----------------------------------------------------------------------
+\clearpage
+\renewcommand{\refname}{Supplementary References}
+\bibliographystyle{naturemag}
+\bibliography{refs}
+
+\end{document}
